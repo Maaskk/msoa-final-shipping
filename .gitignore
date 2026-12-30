@@ -1,0 +1,10 @@
+
+.env
+.env.*
+*.pem
+*.key
+*.sqlite*
+node_modules/
+credentials/
+certs/
+services/*

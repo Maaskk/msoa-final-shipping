@@ -1,0 +1,6 @@
+**
+!*.mjs
+!seed/**
+!storefront/**
+
+!package.json
