@@ -44,6 +44,10 @@ function prepareShipment(order) {
   });
 }
 
+if(process.env.RABBITMQ_URL){
+  const {consumeShipments}=await import("./rabbitmq.mjs");
+  void consumeShipments(prepareShipment);
+}
 serve("shipping", async (req, url, b) => {
   let p = url.pathname,
     m;

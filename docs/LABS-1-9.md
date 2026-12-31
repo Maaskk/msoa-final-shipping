@@ -7,7 +7,7 @@ Shipment creation, tracking and transition. The service owns its data and commun
 The active implementation is `index.mjs`, with runtime and security modules alongside it. The API contract is in `contracts/`; the REST paths remain available through the gateway.
 
 ## Lab 4 – communication
-REST over mutually authenticated TLS remains available. Orders orchestrates the stock reservation and payment lifecycle; the Inventory stock check additionally supports gRPC when enabled. Database changes for business services are written to a PostgreSQL outbox and published to Kafka; Analytics consumes the event stream. Authentication data is intentionally excluded from Kafka. RabbitMQ is not provided by this final runtime.
+REST over mutually authenticated TLS remains available. Orders orchestrates the stock reservation and payment lifecycle; the Inventory stock check additionally supports gRPC when enabled. Database changes for business services are written to a PostgreSQL outbox and published to Kafka; Analytics consumes the event stream. Authentication data is intentionally excluded from Kafka. Orders can publish shipment preparation commands to a durable RabbitMQ queue, and Shipping acknowledges idempotent preparation and returns a correlated reply. Without the broker configuration, the original mTLS REST path remains available.
 
 ## Lab 5 – discovery
 `discovery.mjs` registers a short-lived lease every five seconds when the registry is configured. The team registry returns live instances; clients use the registry with DNS fallback and verify the TLS service name. Kubernetes uses its native Service DNS for discovery.
