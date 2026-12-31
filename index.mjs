@@ -16,6 +16,7 @@ import {
 } from "./runtime.mjs";
 
 const db = database("shipping");
+db.exec("CREATE TABLE IF NOT EXISTS cancelled_orders(order_id TEXT PRIMARY KEY)");
 const byOrder = (k) => all(db).find((x) => x.orderId === k);
 
 function saveShipment(shipment, type) {
@@ -25,6 +26,7 @@ function saveShipment(shipment, type) {
 
 function prepareShipment(order) {
   return txn(db, () => {
+    assert(!db.prepare("SELECT order_id FROM cancelled_orders WHERE order_id=?").get(order.id),"Order cancelled",409);
     const existing = byOrder(order.id);
     if (existing) return existing;
 
@@ -71,21 +73,14 @@ serve("shipping", async (req, url, b) => {
       return s;
     }
     if (m[2] === "cancel") {
-      if (!s) {
-        return { success: true };
-      }
-      if (s.status === "CANCELLED") return s;
-      assert(
-        ["PREPARING", "CANCELLED"].includes(s.status),
-        "Order already shipped",
-        409,
-      );
-      return txn(db, () =>
-        saveShipment(
-          { ...s, status: "CANCELLED", updatedAt: now() },
-          "shipment.cancelled",
-        ),
-      );
+      return txn(db,()=>{
+        s=byOrder(m[1]);
+        if(s)assert(["PREPARING","CANCELLED"].includes(s.status),"Order already shipped",409);
+        db.prepare("INSERT INTO cancelled_orders VALUES(?) ON CONFLICT(order_id) DO NOTHING").run(m[1]);
+        if(!s)return {success:true};
+        if(s.status==="CANCELLED")return s;
+        return saveShipment({...s,status:"CANCELLED",updatedAt:now()},"shipment.cancelled");
+      });
     }
     assert(s, "Shipment not found", 404);
     if (s.status === b.status) return s;

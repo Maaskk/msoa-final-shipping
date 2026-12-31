@@ -48,7 +48,7 @@ export async function consumeShipments(prepare){
     }catch(e){output={error:e.status?e.message:"Shipment preparation failed",status:e.status||503};}
     try{
      if(msg.properties.replyTo){ch.sendToQueue(msg.properties.replyTo,Buffer.from(JSON.stringify(output)),{correlationId:msg.properties.correlationId});await ch.waitForConfirms();}
-     ch.ack(msg); // Caller may retry a failed command; prepareShipment is idempotent.
+     if(!msg.properties.replyTo&&output.status>=500){await sleep(1000);ch.nack(msg,false,true);}else ch.ack(msg);
     }catch{try{ch.nack(msg,false,true)}catch{}}
    });
    console.log("RabbitMQ shipment consumer ready");await closed;
