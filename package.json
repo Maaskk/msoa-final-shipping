@@ -1,12 +1,14 @@
 {
-  "name": "lab9-shipping",
+  "name": "msoa-final-shipping",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "start": "node index.mjs"
+    "start": "node index.mjs",
+    "test": "node --test tests/contract.test.mjs",
+    "migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "pg": "8.13.1",

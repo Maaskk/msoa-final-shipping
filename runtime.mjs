@@ -1,3 +1,4 @@
+import {register} from "./discovery.mjs";
 import { postgres } from "./postgres.mjs";
 import { guard, connect, secureListener, contextHandler } from "./security.mjs";
 import http from "node:http";
@@ -230,6 +231,7 @@ export function serve(name, handler) {
     }
   });
   const secure = secureListener(name, listener);
+  register(name, Number(process.env["TLS_" + name] || 9443));
   if (process.env.CONTAINER_MODE) return secure;
   const server = http.createServer(listener);
   server.listen(

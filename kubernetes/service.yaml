@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: shipping
+spec:
+  selector:
+    lab9: shipping
+  ports:
+  - port: 9443
+    targetPort: 9443
+  type: ClusterIP

@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab9-shipping
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      lab9: shipping
+  template:
+    metadata:
+      labels:
+        lab9: shipping
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 1000
+      volumes:
+      - name: identity
+        secret:
+          secretName: lab9-shipping
+          defaultMode: 288
+      - name: data
+        emptyDir: {}
+      containers:
+      - name: shipping
+        image: silent884/msoa-final-shipping:latest
+        imagePullPolicy: Always
+        ports:
+        - name: tls
+          containerPort: 9443
+        readinessProbe:
+          tcpSocket:
+            port: tls
+          periodSeconds: 3
+          failureThreshold: 8
+        securityContext:
+          runAsUser: 1000
+          allowPrivilegeEscalation: false
+        volumeMounts:
+        - name: identity
+          mountPath: /run/identity
+          readOnly: true
+        - name: data
+          mountPath: /data
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: db-shipping
+              key: url
+        - name: KAFKA_BROKERS
+          value: kafka:9092
+        resources:
+          requests:
+            cpu: 200m
+            memory: 80Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        livenessProbe:
+          tcpSocket:
+            port: tls
+          initialDelaySeconds: 10
+          periodSeconds: 10
